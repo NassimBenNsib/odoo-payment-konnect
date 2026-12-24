@@ -16,10 +16,6 @@ REQUEST = 'odoo.addons.payment_konnect.models.payment_provider.requests.request'
 @tagged('post_install', '-at_install')
 class TestPaymentProvider(KonnectCommon):
 
-    def test_supported_currencies_are_tnd_eur_usd(self):
-        names = set(self.konnect.with_context(active_test=False)._get_supported_currencies().mapped('name'))
-        self.assertEqual(names, {'TND', 'EUR', 'USD'})
-
     def test_hidden_for_unsupported_currency_and_validation(self):
         gbp = self.env.ref('base.GBP')
         providers = self.env['payment.provider'].sudo()._get_compatible_providers(
@@ -35,9 +31,6 @@ class TestPaymentProvider(KonnectCommon):
         self.assertEqual(self.konnect._konnect_accepted_methods(), ['wallet', 'bank_card', 'e-DINAR'])
         self.konnect.konnect_accept_wallet = False
         self.assertEqual(self.konnect._konnect_accepted_methods(), ['bank_card', 'e-DINAR'])
-
-    def test_konnect_is_the_default_payment_method(self):
-        self.assertEqual(self.konnect._get_default_payment_method_codes(), {'konnect'})
 
     # === REQUEST HELPER === #
 
@@ -83,9 +76,5 @@ class TestPaymentProvider(KonnectCommon):
             with self.assertRaises(ValidationError):
                 self.konnect._konnect_make_request('GET', 'payments/x')
 
-    def test_payment_method_survives_a_module_upgrade(self):
-        # An upgrade must not reload the method record, which would switch it off again.
-        xmlid = self.env['ir.model.data'].search([
-            ('module', '=', 'payment_konnect'), ('name', '=', 'payment_method_konnect'),
-        ])
-        self.assertTrue(xmlid.noupdate)
+    def test_konnect_icon_is_shown(self):
+        self.assertEqual(self.konnect.payment_icon_ids, self.env.ref('payment_konnect.payment_icon_konnect'))

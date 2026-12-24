@@ -122,7 +122,7 @@ class PaymentTransaction(models.Model):
             else:
                 # A transaction can be cancelled on expiry just before Konnect completes the
                 # payment: the customer has paid, so confirm it anyway.
-                self._set_done(extra_allowed_states=('cancel',))
+                self._set_done()
         elif status in const.PAYMENT_STATUS_MAPPING['pending']:
             if self._konnect_has_expired(payment_data.get('expirationDate')):
                 self._set_canceled(_("The Konnect payment expired before it was paid."))

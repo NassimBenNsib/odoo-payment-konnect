@@ -6,7 +6,7 @@
         <field name="code">konnect</field>
         <field name="image_128" type="base64" file="payment_konnect/static/description/icon.png"/>
         <field name="module_id" ref="base.module_payment_konnect"/>
-        <field name="payment_method_ids" eval="[Command.set([ref('payment_method_konnect')])]"/>
+        <field name="payment_icon_ids" eval="[Command.set([ref('payment_icon_konnect')])]"/>
         <field name="redirect_form_view_id" ref="redirect_form"/>
     </record>
 

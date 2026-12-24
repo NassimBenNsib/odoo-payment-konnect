@@ -1,6 +1,6 @@
 {
     'name': "Payment Provider: Konnect",
-    'version': '17.0.1.0.0',
+    'version': '16.0.1.0.0',
     'category': 'Accounting/Payment Providers',
     'sequence': 350,
     'summary': "Take payments in Tunisia with Konnect: cards, e-DINAR and Konnect wallets.",
@@ -12,7 +12,7 @@
         'views/payment_konnect_templates.xml',
         'views/payment_provider_views.xml',
 
-        'data/payment_method_data.xml',
+        'data/payment_icon_data.xml',
         'data/payment_provider_data.xml',
     ],
     'images': ['static/description/banner.png'],

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="payment_icon_konnect" model="payment.icon">
+        <field name="name">Konnect</field>
+        <field name="sequence">50</field>
+        <field name="image" type="base64" file="payment_konnect/static/img/konnect.png"/>
+    </record>
+
+</odoo>
