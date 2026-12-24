@@ -48,3 +48,13 @@ class TestProcessingFlows(KonnectCommon, PaymentHttpCommon):
         with patch(SEND, side_effect=ValidationError('down')):
             self._make_http_get_request(url, params={'payment_ref': self.payment_ref})
         self.assertEqual(tx.state, 'draft')
+
+    @mute_logger('odoo.addons.payment_konnect.controllers.main')
+    def test_odd_konnect_answer_still_shows_the_status_page(self):
+        tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
+        url = self._build_url(KonnectController._webhook_url)
+        with patch(SEND, return_value='not json'):
+            response = self._make_http_get_request(url, params={'payment_ref': self.payment_ref})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.url.endswith('/payment/status'))
+        self.assertEqual(tx.state, 'draft')

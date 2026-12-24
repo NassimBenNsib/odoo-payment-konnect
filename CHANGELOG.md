@@ -9,4 +9,5 @@
 - Webhook and customer return at `/payment/konnect/webhook`. Every update reads the payment again from the Konnect API and checks the wallet, the order reference, the currency and the amount.
 - Test Mode uses the Konnect sandbox, and Enabled uses production.
 - Settings for the payment methods (wallet, bank card, e-DINAR), the payment lifespan and the page theme.
-- Unpaid payments are cancelled once they expire.
+- Unpaid payments that Konnect reports after they expire are cancelled. A payment completed after that is still confirmed.
+- The wallet, order reference, amount and currency are checked on every update, so a refused payment stays refused when Konnect or the customer calls again.

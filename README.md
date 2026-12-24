@@ -19,7 +19,7 @@ The module is called `payment_konnect`. It works like the payment providers that
 - **TND, EUR and USD.** Amounts go to Konnect in millimes for TND and in cents for EUR and USD, as Konnect expects.
 - **Sandbox and production.** *Test Mode* uses the Konnect sandbox and *Enabled* uses production, with no other setting to change.
 - **Your choice of methods.** You can turn the Konnect wallet, bank cards and e-DINAR on or off. You can also set how long the payment page stays open and pick a light or dark page.
-- **Expired payments are cancelled.** A payment that is still unpaid when its time runs out is marked as cancelled in Odoo.
+- **Expired payments are cancelled.** If Konnect reports a payment that is still unpaid after its time ran out, Odoo marks the transaction as cancelled. Odoo does not poll Konnect, so a payment the customer simply abandons stays *pending* until Konnect calls again. If Konnect completes a payment after Odoo cancelled it, Odoo still confirms it, because the customer has paid.
 
 ## How a payment is checked
 
@@ -29,7 +29,7 @@ When Konnect calls Odoo, the only thing the request carries is a payment referen
 2. Odoo reads the payment again from the Konnect API with your API key.
 3. The payment must have been paid **to your wallet**, for **this transaction's reference**, in **the same currency**, for **the same amount**. Otherwise the transaction goes to error and is never confirmed.
 
-Someone who copies the return link, or sends Odoo a reference from another merchant's payment, cannot confirm an order.
+These checks run on every call, not only the first one. Someone who copies the return link, reloads it, or sends Odoo a reference from another merchant's payment cannot confirm an order.
 
 ## Install
 
@@ -79,6 +79,10 @@ From Konnect's [environments page](https://docs.konnect.network/docs/en/overview
 - **Refunds.** Konnect's public API documents no refund call, so refund the customer from the Konnect dashboard.
 - **Saved cards, manual capture and zero-amount checks.** Konnect does not offer them, so Odoo hides Konnect wherever they are needed, for example when a customer adds a payment method in the portal.
 - **Fees added on top of the price.** Konnect can add its fee to what the customer pays, but then the paid amount no longer matches the order and Odoo would refuse the payment. The module therefore never asks Konnect to add its fee.
+
+## Uninstall
+
+Uninstalling the module deletes the Konnect provider if it has no transactions. If it has some, Odoo keeps the provider and its transactions, disabled. Installing the module again then creates a new Konnect provider, so delete or archive the old one.
 
 ## Development
 

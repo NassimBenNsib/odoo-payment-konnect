@@ -34,7 +34,11 @@ class KonnectController(http.Controller):
             if tx_sudo:
                 try:
                     content = tx_sudo._send_api_request('GET', f'payments/{payment_ref}')
-                    tx_sudo._process('konnect', content.get('payment') or {})
+                    payment = content.get('payment') if isinstance(content, dict) else None
+                    if isinstance(payment, dict):
+                        tx_sudo._process('konnect', payment)
+                    else:
+                        _logger.warning("Konnect sent an unreadable payment for %s.", tx_sudo.reference)
                 except ValidationError:
                     _logger.exception("Could not update transaction %s from Konnect.", tx_sudo.reference)
             else:

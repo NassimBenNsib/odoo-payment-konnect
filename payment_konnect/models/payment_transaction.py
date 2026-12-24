@@ -59,10 +59,16 @@ class PaymentTransaction(models.Model):
             self._set_error(str(error))
             return {}
 
-        self.provider_reference = content['paymentRef']
+        pay_url_value = content.get('payUrl') if isinstance(content, dict) else None
+        payment_ref = content.get('paymentRef') if isinstance(content, dict) else None
+        if not (isinstance(pay_url_value, str) and isinstance(payment_ref, str)):
+            self._set_error(_("Konnect did not return a payment page."))
+            return {}
+
+        self.provider_reference = payment_ref
         # The redirect form is a GET form, which drops the query string of its action: pass the
         # parameters as hidden inputs instead.
-        pay_url = urlsplit(content['payUrl'])
+        pay_url = urlsplit(pay_url_value)
         return {
             'api_url': urlunsplit((pay_url.scheme, pay_url.netloc, pay_url.path, '', '')),
             'url_params': dict(parse_qsl(pay_url.query)),
@@ -112,12 +118,26 @@ class PaymentTransaction(models.Model):
             self._set_error(_("The Konnect payment belongs to another order."))
             return
 
-        status = (payment_data.get('status') or '').lower()
+        # `_process` checks the amount and currency only when they first go wrong: a transaction
+        # already in error goes through to here. Check again, so that no call can confirm it.
+        amount = payment_data.get('amount')
+        reached_amount = payment_data.get('reachedAmount')
+        if (
+            payment_data.get('token') != self.currency_id.name
+            or not isinstance(amount, (int, float))
+            or amount != payment_utils.to_minor_currency_units(self.amount, self.currency_id)
+        ):
+            self._set_error(_("The Konnect payment does not match the amount of the transaction."))
+            return
+
+        status = str(payment_data.get('status') or '').lower()
         if status in const.PAYMENT_STATUS_MAPPING['done']:
-            if (payment_data.get('reachedAmount') or 0) < payment_data.get('amount'):
+            if not isinstance(reached_amount, (int, float)) or reached_amount < amount:
                 self._set_pending()
             else:
-                self._set_done()
+                # A transaction can be cancelled on expiry just before Konnect completes the
+                # payment: the customer has paid, so confirm it anyway.
+                self._set_done(extra_allowed_states=('cancel',))
         elif status in const.PAYMENT_STATUS_MAPPING['pending']:
             if self._konnect_has_expired(payment_data.get('expirationDate')):
                 self._set_canceled(_("The Konnect payment expired before it was paid."))
