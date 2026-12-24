@@ -7,7 +7,7 @@ from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.addons.payment_konnect.controllers.main import KonnectController
 from odoo.addons.payment_konnect.tests.common import KonnectCommon
 
-SEND = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
+SEND = 'odoo.addons.payment_konnect.models.payment_provider.PaymentProvider._konnect_make_request'
 
 
 @tagged('post_install', '-at_install')

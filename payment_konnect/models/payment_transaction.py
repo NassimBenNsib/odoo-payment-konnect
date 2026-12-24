@@ -1,19 +1,19 @@
+import logging
 import re
 from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
-from odoo import _, api, models
+from werkzeug.urls import url_join
+
+from odoo import _, models
 from odoo.exceptions import ValidationError
-from odoo.tools import urls
 
 from odoo.addons.payment import utils as payment_utils
-from odoo.addons.payment.const import CURRENCY_MINOR_UNITS
-from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_konnect import const
 from odoo.addons.payment_konnect.controllers.main import KonnectController
 
 
-_logger = get_payment_logger(__name__)
+_logger = logging.getLogger(__name__)
 
 
 class PaymentTransaction(models.Model):
@@ -40,7 +40,7 @@ class PaymentTransaction(models.Model):
             'acceptedPaymentMethods': provider._konnect_accepted_methods(),
             'checkoutForm': False,
             'orderId': self.reference,
-            'webhook': urls.urljoin(provider.get_base_url(), KonnectController._webhook_url),
+            'webhook': url_join(provider.get_base_url(), KonnectController._webhook_url),
             'theme': provider.konnect_theme or 'light',
         }
         if provider.konnect_lifespan:
@@ -54,7 +54,7 @@ class PaymentTransaction(models.Model):
         payload.update({key: value for key, value in optional.items() if value})
 
         try:
-            content = self._send_api_request('POST', 'payments/init-payment', json=payload)
+            content = self.provider_id._konnect_make_request('POST', 'payments/init-payment', json=payload)
         except ValidationError as error:
             self._set_error(str(error))
             return {}
@@ -74,31 +74,16 @@ class PaymentTransaction(models.Model):
             'url_params': dict(parse_qsl(pay_url.query)),
         }
 
-    @api.model
-    def _extract_reference(self, provider_code, payment_data):
-        """Override of `payment` to read the reference Odoo sent as the order id."""
-        if provider_code != 'konnect':
-            return super()._extract_reference(provider_code, payment_data)
-        return payment_data.get('orderId')
+    def _process_notification_data(self, notification_data):
+        """Override of `payment` to update the transaction from the Konnect payment.
 
-    def _extract_amount_data(self, payment_data):
-        """Override of `payment` to read the amount, which Konnect gives in minor units."""
+        Note: the caller found this transaction from the payment id it created, and passes the
+        payment as Konnect itself returned it.
+        """
+        super()._process_notification_data(notification_data)
         if self.provider_code != 'konnect':
-            return super()._extract_amount_data(payment_data)
-
-        currency_code = payment_data.get('token')
-        precision_digits = CURRENCY_MINOR_UNITS.get(currency_code, 2)
-        amount = payment_data.get('amount')
-        return {
-            'amount': amount / 10 ** precision_digits if isinstance(amount, (int, float)) else None,
-            'currency_code': currency_code,
-            'precision_digits': precision_digits,
-        }
-
-    def _apply_updates(self, payment_data):
-        """Override of `payment` to update the transaction from the Konnect payment."""
-        if self.provider_code != 'konnect':
-            return super()._apply_updates(payment_data)
+            return
+        payment_data = notification_data
 
         receiver = payment_data.get('receiverWallet')
         if isinstance(receiver, dict):
@@ -118,8 +103,8 @@ class PaymentTransaction(models.Model):
             self._set_error(_("The Konnect payment belongs to another order."))
             return
 
-        # `_process` checks the amount and currency only when they first go wrong: a transaction
-        # already in error goes through to here. Check again, so that no call can confirm it.
+        # Odoo 18 does not check the amount itself: check it on every update, so that no call
+        # can confirm a payment of another amount or currency.
         amount = payment_data.get('amount')
         reached_amount = payment_data.get('reachedAmount')
         if (

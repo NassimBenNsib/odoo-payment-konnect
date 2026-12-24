@@ -8,7 +8,7 @@ from odoo.tools import mute_logger
 from odoo.addons.payment_konnect.controllers.main import KonnectController
 from odoo.addons.payment_konnect.tests.common import KonnectCommon
 
-SEND = 'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
+SEND = 'odoo.addons.payment_konnect.models.payment_provider.PaymentProvider._konnect_make_request'
 
 
 @tagged('post_install', '-at_install')
@@ -57,43 +57,43 @@ class TestPaymentTransaction(KonnectCommon):
 
     def test_completed_payment_confirms_the_transaction(self):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
-        tx._process('konnect', self.payment_data)
+        tx._process_notification_data(self.payment_data)
         self.assertEqual(tx.state, 'done')
 
     def test_pending_payment_keeps_it_pending(self):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
-        tx._process('konnect', dict(self.payment_data, status='pending', reachedAmount=0))
+        tx._process_notification_data(dict(self.payment_data, status='pending', reachedAmount=0))
         self.assertEqual(tx.state, 'pending')
 
     def test_expired_payment_cancels_it(self):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
         past = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat().replace('+00:00', 'Z')
-        tx._process('konnect', dict(self.payment_data, status='pending', expirationDate=past))
+        tx._process_notification_data(dict(self.payment_data, status='pending', expirationDate=past))
         self.assertEqual(tx.state, 'cancel')
 
     @mute_logger('odoo.addons.payment_konnect.models.payment_transaction')
     def test_payment_to_another_wallet_is_refused(self):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
-        tx._process('konnect', dict(self.payment_data, receiverWallet='attacker-wallet'))
+        tx._process_notification_data(dict(self.payment_data, receiverWallet='attacker-wallet'))
         self.assertNotEqual(tx.state, 'done')
         self.assertEqual(tx.state, 'error')
 
     @mute_logger('odoo.addons.payment_konnect.models.payment_transaction')
     def test_payment_for_another_order_is_refused(self):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
-        tx._process('konnect', dict(self.payment_data, orderId='SO999'))
+        tx._process_notification_data(dict(self.payment_data, orderId='SO999'))
         self.assertEqual(tx.state, 'error')
 
     @mute_logger('odoo.addons.payment.models.payment_transaction')
     def test_smaller_amount_is_refused(self):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
-        tx._process('konnect', dict(self.payment_data, amount=100, reachedAmount=100))
+        tx._process_notification_data(dict(self.payment_data, amount=100, reachedAmount=100))
         self.assertEqual(tx.state, 'error')
 
     @mute_logger('odoo.addons.payment.models.payment_transaction')
     def test_other_currency_is_refused(self):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
-        tx._process('konnect', dict(self.payment_data, token='USD'))
+        tx._process_notification_data(dict(self.payment_data, token='USD'))
         self.assertEqual(tx.state, 'error')
 
     def test_redirect_form_keeps_the_payment_ref(self):
@@ -113,34 +113,34 @@ class TestPaymentTransaction(KonnectCommon):
     def test_wrong_amount_stays_refused_when_processed_again(self):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
         wrong = dict(self.payment_data, amount=100, reachedAmount=100)
-        tx._process('konnect', wrong)
-        tx._process('konnect', wrong)
+        tx._process_notification_data(wrong)
+        tx._process_notification_data(wrong)
         self.assertEqual(tx.state, 'error')
 
     @mute_logger('odoo.addons.payment.models.payment_transaction', 'odoo.addons.payment_konnect.models.payment_transaction')
     def test_wrong_currency_stays_refused_when_processed_again(self):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
         wrong = dict(self.payment_data, token='USD')
-        tx._process('konnect', wrong)
-        tx._process('konnect', wrong)
+        tx._process_notification_data(wrong)
+        tx._process_notification_data(wrong)
         self.assertEqual(tx.state, 'error')
 
     def test_payment_completed_after_expiry_cancel_is_confirmed(self):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
         past = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat().replace('+00:00', 'Z')
-        tx._process('konnect', dict(self.payment_data, status='pending', reachedAmount=0, expirationDate=past))
+        tx._process_notification_data(dict(self.payment_data, status='pending', reachedAmount=0, expirationDate=past))
         self.assertEqual(tx.state, 'cancel')
-        tx._process('konnect', self.payment_data)
+        tx._process_notification_data(self.payment_data)
         self.assertEqual(tx.state, 'done')
 
     def test_partly_paid_payment_stays_pending(self):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
-        tx._process('konnect', dict(self.payment_data, reachedAmount=50000))
+        tx._process_notification_data(dict(self.payment_data, reachedAmount=50000))
         self.assertEqual(tx.state, 'pending')
 
     def test_wallet_as_plain_string_is_accepted(self):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
-        tx._process('konnect', dict(self.payment_data, receiverWallet='wallet-1'))
+        tx._process_notification_data(dict(self.payment_data, receiverWallet='wallet-1'))
         self.assertEqual(tx.state, 'done')
 
     def test_tnd_payment_is_confirmed(self):
@@ -149,7 +149,7 @@ class TestPaymentTransaction(KonnectCommon):
         tx = self._create_transaction(
             'redirect', amount=10.5, currency_id=tnd.id, provider_reference=self.payment_ref,
         )
-        tx._process('konnect', dict(self.payment_data, amount=10500, reachedAmount=10500, token='TND'))
+        tx._process_notification_data(dict(self.payment_data, amount=10500, reachedAmount=10500, token='TND'))
         self.assertEqual(tx.state, 'done')
 
     @mute_logger('odoo.addons.payment.models.payment_transaction', 'odoo.addons.payment_konnect.models.payment_transaction')
@@ -157,8 +157,8 @@ class TestPaymentTransaction(KonnectCommon):
         tx = self._create_transaction('redirect', provider_reference=self.payment_ref)
         data = dict(self.payment_data)
         del data['amount'], data['reachedAmount']
-        tx._process('konnect', data)
-        tx._process('konnect', data)
+        tx._process_notification_data(data)
+        tx._process_notification_data(data)
         self.assertEqual(tx.state, 'error')
 
     @mute_logger('odoo.addons.payment.models.payment_transaction', 'odoo.addons.payment_konnect.models.payment_transaction')

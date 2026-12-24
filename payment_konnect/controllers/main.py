@@ -1,14 +1,14 @@
+import logging
 import re
 
 from odoo import http
 from odoo.exceptions import ValidationError
 from odoo.http import request
 
-from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_konnect import const
 
 
-_logger = get_payment_logger(__name__)
+_logger = logging.getLogger(__name__)
 
 
 class KonnectController(http.Controller):
@@ -33,10 +33,10 @@ class KonnectController(http.Controller):
             ], limit=1)
             if tx_sudo:
                 try:
-                    content = tx_sudo._send_api_request('GET', f'payments/{payment_ref}')
+                    content = tx_sudo.provider_id._konnect_make_request('GET', f'payments/{payment_ref}')
                     payment = content.get('payment') if isinstance(content, dict) else None
                     if isinstance(payment, dict):
-                        tx_sudo._process('konnect', payment)
+                        tx_sudo._process_notification_data(payment)
                     else:
                         _logger.warning("Konnect sent an unreadable payment for %s.", tx_sudo.reference)
                 except ValidationError:
