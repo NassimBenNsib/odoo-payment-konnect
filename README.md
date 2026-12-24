@@ -12,6 +12,18 @@ The module is called `payment_konnect`. It works like the payment providers that
 
 > This is an unofficial community module. It is not made or supported by Konnect or by Odoo S.A.
 
+## Odoo versions
+
+Each Odoo version has its own branch. Use the one that matches your Odoo:
+
+| Odoo | Branch | Module version |
+| --- | --- | --- |
+| 20.0 | [`20.0`](https://github.com/NassimBenNsib/odoo-payment-konnect/tree/20.0) | 20.0.1.0.0 |
+| 19.0 | [`19.0`](https://github.com/NassimBenNsib/odoo-payment-konnect/tree/19.0) (also `main`) | 19.0.1.0.0 |
+| 18.0 | [`18.0`](https://github.com/NassimBenNsib/odoo-payment-konnect/tree/18.0) | 18.0.1.0.0 |
+
+This is the `main` branch, which holds the Odoo 19 version.
+
 ## What it does
 
 - **Redirect checkout.** Odoo creates the payment at Konnect and sends the customer to Konnect's page. Konnect brings the customer back to the Odoo payment status page.
@@ -33,7 +45,7 @@ These checks run on every call, not only the first one. Someone who copies the r
 
 ## Install
 
-1. Copy the `payment_konnect` folder into your Odoo addons path. If you use Odoo.sh, add this repository as a submodule.
+1. Take the branch for your Odoo version (see above) and copy its `payment_konnect` folder into your Odoo addons path. If you use Odoo.sh, add this repository as a submodule.
 2. Restart Odoo, open **Apps**, click **Update Apps List**, search for *Konnect* and install **Payment Provider: Konnect**.
 
 The module depends only on `payment`. Install **eCommerce**, **Sales** or **Invoicing** as well, depending on where your customers will pay.
