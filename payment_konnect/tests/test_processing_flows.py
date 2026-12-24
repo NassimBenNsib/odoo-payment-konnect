@@ -20,6 +20,7 @@ class TestProcessingFlows(KonnectCommon, PaymentHttpCommon):
         with patch(SEND, return_value={'payment': self.payment_data}) as send:
             response = self._make_http_get_request(url, params={'payment_ref': self.payment_ref})
         self.assertEqual(send.call_args.args[:2], ('GET', f'payments/{self.payment_ref}'))
+        self._run_processing()
         self.assertEqual(tx.state, 'done')
         self.assertTrue(response.url.endswith('/payment/status'))
 
@@ -30,6 +31,7 @@ class TestProcessingFlows(KonnectCommon, PaymentHttpCommon):
         with patch(SEND) as send:
             response = self._make_http_get_request(url, params={'payment_ref': 'someone-elses-payment'})
         send.assert_not_called()
+        self._run_processing()
         self.assertEqual(tx.state, 'draft')
         self.assertEqual(response.status_code, 200)
 
@@ -47,6 +49,7 @@ class TestProcessingFlows(KonnectCommon, PaymentHttpCommon):
         url = self._build_url(KonnectController._webhook_url)
         with patch(SEND, side_effect=ValidationError('down')):
             self._make_http_get_request(url, params={'payment_ref': self.payment_ref})
+        self._run_processing()
         self.assertEqual(tx.state, 'draft')
 
     @mute_logger('odoo.addons.payment_konnect.controllers.main')
@@ -57,4 +60,5 @@ class TestProcessingFlows(KonnectCommon, PaymentHttpCommon):
             response = self._make_http_get_request(url, params={'payment_ref': self.payment_ref})
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.url.endswith('/payment/status'))
+        self._run_processing()
         self.assertEqual(tx.state, 'draft')

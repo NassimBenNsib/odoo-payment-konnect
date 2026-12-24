@@ -10,11 +10,11 @@
                 <group invisible="code != 'konnect'" name="konnect_credentials">
                     <field name="konnect_api_key"
                            string="API Key"
-                           required="code == 'konnect' and state != 'disabled'"
+                           required="code == 'konnect' and is_live"
                            password="True"/>
                     <field name="konnect_wallet_id"
                            string="Wallet ID"
-                           required="code == 'konnect' and state != 'disabled'"/>
+                           required="code == 'konnect' and is_live"/>
                 </group>
             </group>
             <group name="provider_config" position="inside">

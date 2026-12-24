@@ -61,10 +61,10 @@ class PaymentProvider(models.Model):
         return const.DEFAULT_PAYMENT_METHOD_CODES
 
     @api.model
-    def _get_compatible_providers(self, *args, is_validation=False, report=None, **kwargs):
+    def _find_available_providers(self, *args, is_validation=False, report=None, **kwargs):
         """Override of `payment` to hide Konnect for validation operations: Konnect cannot save
         payment details, so it cannot authorize an amount of zero."""
-        providers = super()._get_compatible_providers(
+        providers = super()._find_available_providers(
             *args, is_validation=is_validation, report=report, **kwargs
         )
         if is_validation:
@@ -93,10 +93,10 @@ class PaymentProvider(models.Model):
     # === REQUEST HELPERS === #
 
     def _build_request_url(self, endpoint, **kwargs):
-        """Override of `payment` to use the sandbox while the provider is in test mode."""
+        """Override of `payment` to use the sandbox while the provider is not live."""
         if self.code != 'konnect':
             return super()._build_request_url(endpoint, **kwargs)
-        base_url = const.SANDBOX_URL if self.state == 'test' else const.PRODUCTION_URL
+        base_url = const.PRODUCTION_URL if self.is_live else const.SANDBOX_URL
         return url_join(base_url, endpoint)
 
     def _build_request_headers(self, *args, **kwargs):

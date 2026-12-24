@@ -2,7 +2,7 @@ import re
 from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
-from odoo import _, api, models
+from odoo import api, models
 from odoo.exceptions import ValidationError
 from odoo.tools import urls
 
@@ -62,15 +62,15 @@ class PaymentTransaction(models.Model):
         pay_url_value = content.get('payUrl') if isinstance(content, dict) else None
         payment_ref = content.get('paymentRef') if isinstance(content, dict) else None
         if not (isinstance(pay_url_value, str) and isinstance(payment_ref, str)):
-            self._set_error(_("Konnect did not return a payment page."))
+            self._set_error(self.env._("Konnect did not return a payment page."))
             return {}
 
         self.provider_reference = payment_ref
-        # The redirect form is a GET form, which drops the query string of its action: pass the
-        # parameters as hidden inputs instead.
+        # A GET form drops the query string of its action: pass the parameters as hidden inputs.
         pay_url = urlsplit(pay_url_value)
         return {
             'api_url': urlunsplit((pay_url.scheme, pay_url.netloc, pay_url.path, '', '')),
+            'http_method': 'get',
             'url_params': dict(parse_qsl(pay_url.query)),
         }
 
@@ -108,14 +108,14 @@ class PaymentTransaction(models.Model):
                 "Konnect payment %s for transaction %s was paid to another wallet.",
                 self.provider_reference, self.reference,
             )
-            self._set_error(_("The Konnect payment was not made to this shop's wallet."))
+            self._set_error(self.env._("The Konnect payment was not made to this shop's wallet."))
             return
         if payment_data.get('orderId') != self.reference:
             _logger.warning(
                 "Konnect payment %s does not belong to transaction %s.",
                 self.provider_reference, self.reference,
             )
-            self._set_error(_("The Konnect payment belongs to another order."))
+            self._set_error(self.env._("The Konnect payment belongs to another order."))
             return
 
         # `_process` checks the amount and currency only when they first go wrong: a transaction
@@ -127,7 +127,7 @@ class PaymentTransaction(models.Model):
             or not isinstance(amount, (int, float))
             or amount != payment_utils.to_minor_currency_units(self.amount, self.currency_id)
         ):
-            self._set_error(_("The Konnect payment does not match the amount of the transaction."))
+            self._set_error(self.env._("The Konnect payment does not match the amount of the transaction."))
             return
 
         status = str(payment_data.get('status') or '').lower()
@@ -140,13 +140,13 @@ class PaymentTransaction(models.Model):
                 self._set_done(extra_allowed_states=('cancel',))
         elif status in const.PAYMENT_STATUS_MAPPING['pending']:
             if self._konnect_has_expired(payment_data.get('expirationDate')):
-                self._set_canceled(_("The Konnect payment expired before it was paid."))
+                self._set_canceled(self.env._("The Konnect payment expired before it was paid."))
             else:
                 self._set_pending()
         elif status in const.PAYMENT_STATUS_MAPPING['cancel']:
             self._set_canceled()
         elif status in const.PAYMENT_STATUS_MAPPING['error']:
-            self._set_error(_("Konnect refused the payment (status %s).", status))
+            self._set_error(self.env._("Konnect refused the payment (status %s).", status))
         else:
             _logger.warning(
                 "Received Konnect payment with unknown status %r for transaction %s.",

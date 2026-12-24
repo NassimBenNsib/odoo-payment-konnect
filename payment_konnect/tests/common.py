@@ -6,6 +6,8 @@ class KonnectCommon(PaymentCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Run the real `_process`: these tests check how Konnect payments update transactions.
+        cls.enable_process_patcher = False
 
         cls.konnect = cls._prepare_provider('konnect', update_values={
             'konnect_api_key': 'test-api-key',

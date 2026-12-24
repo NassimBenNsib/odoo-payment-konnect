@@ -15,11 +15,11 @@ class TestPaymentProvider(KonnectCommon):
 
     def test_hidden_for_unsupported_currency_and_validation(self):
         gbp = self.env.ref('base.GBP')
-        providers = self.env['payment.provider'].sudo()._get_compatible_providers(
+        providers = self.env['payment.provider'].sudo()._find_available_providers(
             self.company.id, self.partner.id, self.amount, currency_id=gbp.id,
         )
         self.assertNotIn(self.konnect, providers)
-        providers = self.env['payment.provider'].sudo()._get_compatible_providers(
+        providers = self.env['payment.provider'].sudo()._find_available_providers(
             self.company.id, self.partner.id, 0.0, currency_id=self.currency.id, is_validation=True,
         )
         self.assertNotIn(self.konnect, providers)
@@ -29,7 +29,7 @@ class TestPaymentProvider(KonnectCommon):
             self.konnect._build_request_url('payments/init-payment'),
             const.SANDBOX_URL + 'payments/init-payment',
         )
-        self.konnect.state = 'enabled'
+        self.konnect.is_live = True
         self.assertEqual(self.konnect._build_request_url('payments/x'), const.PRODUCTION_URL + 'payments/x')
 
     def test_api_key_header(self):

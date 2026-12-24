@@ -4,9 +4,10 @@
     <record id="payment_method_konnect" model="payment.method">
         <field name="name">Konnect</field>
         <field name="code">konnect</field>
+        <field name="provider_id" ref="payment_provider_konnect"/>
         <field name="sequence">50</field>
         <field name="active">False</field>
-        <field name="image" type="base64" file="payment_konnect/static/img/konnect.png"/>
+        <field name="image" type="bytes" file="payment_konnect/static/img/konnect.png"/>
         <field name="support_tokenization">False</field>
         <field name="support_express_checkout">False</field>
         <field name="support_manual_capture">none</field>
