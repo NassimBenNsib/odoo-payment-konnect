@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">Konnect Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <group invisible="code != 'konnect'" name="konnect_credentials">
+                    <field name="konnect_api_key"
+                           string="API Key"
+                           required="code == 'konnect' and state != 'disabled'"
+                           password="True"/>
+                    <field name="konnect_wallet_id"
+                           string="Wallet ID"
+                           required="code == 'konnect' and state != 'disabled'"/>
+                </group>
+            </group>
+            <group name="provider_config" position="inside">
+                <group invisible="code != 'konnect'" name="konnect_config" string="Konnect">
+                    <field name="konnect_accept_wallet"/>
+                    <field name="konnect_accept_bank_card"/>
+                    <field name="konnect_accept_edinar"/>
+                    <field name="konnect_lifespan"/>
+                    <field name="konnect_theme"/>
+                </group>
+            </group>
+        </field>
+    </record>
+
+</odoo>
