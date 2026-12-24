@@ -3,10 +3,10 @@
 # odoo-payment-konnect
 
 [![CI](https://github.com/NassimBenNsib/odoo-payment-konnect/actions/workflows/ci.yml/badge.svg)](https://github.com/NassimBenNsib/odoo-payment-konnect/actions/workflows/ci.yml)
-![Odoo 18](https://img.shields.io/badge/Odoo-18.0-714B67)
+![Odoo 17](https://img.shields.io/badge/Odoo-17.0-714B67)
 ![License LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue)
 
-A [Konnect](https://konnect.network) payment provider for **Odoo 18**. Your customers pay with a bank card, e-DINAR or their Konnect wallet. They can pay in the eCommerce shop, from a quotation or sales order in the customer portal, or from a payment link on an invoice.
+A [Konnect](https://konnect.network) payment provider for **Odoo 17**. Your customers pay with a bank card, e-DINAR or their Konnect wallet. They can pay in the eCommerce shop, from a quotation or sales order in the customer portal, or from a payment link on an invoice.
 
 The module is called `payment_konnect`. It works like the payment providers that ship with Odoo, such as Flutterwave or Mollie. The customer goes to the Konnect payment page and comes back to Odoo. Odoo then confirms the order only after checking the payment with Konnect itself.
 
@@ -21,8 +21,10 @@ Each Odoo version has its own branch. Use the one that matches your Odoo:
 | 20.0 | [`20.0`](https://github.com/NassimBenNsib/odoo-payment-konnect/tree/20.0) | 20.0.1.0.0 |
 | 19.0 | [`19.0`](https://github.com/NassimBenNsib/odoo-payment-konnect/tree/19.0) (also `main`) | 19.0.1.0.0 |
 | 18.0 | [`18.0`](https://github.com/NassimBenNsib/odoo-payment-konnect/tree/18.0) | 18.0.1.0.0 |
+| 17.0 | [`17.0`](https://github.com/NassimBenNsib/odoo-payment-konnect/tree/17.0) | 17.0.1.0.0 |
+| 16.0 | [`16.0`](https://github.com/NassimBenNsib/odoo-payment-konnect/tree/16.0) | 16.0.1.0.0 |
 
-This is the `18.0` branch, for Odoo 18.
+This is the `17.0` branch, for Odoo 17.
 
 ## What it does
 
@@ -98,7 +100,7 @@ Uninstalling the module deletes the Konnect provider if it has no transactions. 
 
 ## Development
 
-The tests run in Odoo 18 and PostgreSQL 16 with Docker, the same way CI runs them:
+The tests run in Odoo 17 and PostgreSQL 16 with Docker, the same way CI runs them:
 
 ```sh
 docker compose -f tools/docker-compose.test.yml run --rm odoo

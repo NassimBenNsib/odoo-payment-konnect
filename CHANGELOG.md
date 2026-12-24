@@ -8,7 +8,7 @@
 
 ### Added
 
-- Konnect payment provider for Odoo 18 (`payment_konnect` 18.0.1.0.0).
+- Konnect payment provider for Odoo 17 (`payment_konnect` 17.0.1.0.0).
 - Redirect checkout to the Konnect payment page, in TND, EUR and USD.
 - Webhook and customer return at `/payment/konnect/webhook`. Every update reads the payment again from the Konnect API and checks the wallet, the order reference, the currency and the amount.
 - Test Mode uses the Konnect sandbox, and Enabled uses production.
