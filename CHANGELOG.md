@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Upgrading the module no longer switches its payment method off.
+
 ### Added
 
 - Konnect payment provider for Odoo 20 (`payment_konnect` 20.0.1.0.0).
