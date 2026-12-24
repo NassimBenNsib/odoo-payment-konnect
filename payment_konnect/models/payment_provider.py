@@ -6,8 +6,6 @@ from werkzeug.urls import url_join
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
-from odoo.addons.payment import utils as payment_utils
-from odoo.addons.payment.const import REPORT_REASONS_MAPPING
 from odoo.addons.payment_konnect import const
 
 
@@ -69,21 +67,12 @@ class PaymentProvider(models.Model):
         return const.DEFAULT_PAYMENT_METHOD_CODES
 
     @api.model
-    def _get_compatible_providers(self, *args, is_validation=False, report=None, **kwargs):
+    def _get_compatible_providers(self, *args, is_validation=False, **kwargs):
         """Override of `payment` to hide Konnect for validation operations: Konnect cannot save
         payment details, so it cannot authorize an amount of zero."""
-        providers = super()._get_compatible_providers(
-            *args, is_validation=is_validation, report=report, **kwargs
-        )
+        providers = super()._get_compatible_providers(*args, is_validation=is_validation, **kwargs)
         if is_validation:
-            unfiltered_providers = providers
             providers = providers.filtered(lambda p: p.code != 'konnect')
-            payment_utils.add_to_report(
-                report,
-                unfiltered_providers - providers,
-                available=False,
-                reason=REPORT_REASONS_MAPPING['validation_not_supported'],
-            )
         return providers
 
     def _konnect_accepted_methods(self):
