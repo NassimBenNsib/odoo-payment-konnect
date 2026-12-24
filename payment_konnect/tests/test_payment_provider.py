@@ -82,3 +82,10 @@ class TestPaymentProvider(KonnectCommon):
         with patch(REQUEST, side_effect=requests.exceptions.Timeout):
             with self.assertRaises(ValidationError):
                 self.konnect._konnect_make_request('GET', 'payments/x')
+
+    def test_payment_method_survives_a_module_upgrade(self):
+        # An upgrade must not reload the method record, which would switch it off again.
+        xmlid = self.env['ir.model.data'].search([
+            ('module', '=', 'payment_konnect'), ('name', '=', 'payment_method_konnect'),
+        ])
+        self.assertTrue(xmlid.noupdate)
